@@ -1,11 +1,26 @@
 [
   {
+    "title": "伟·乌托邦",
+    "url": "lyrics/great-utopia.html",
+    "category": "lyrics",
+    "tags": [
+      "正常",
+      "中文"
+    ],
+    "lang": "zh",
+    "date": "2026-9-14",
+    "summary": "乌托邦，还是……反乌托邦？",
+    "title_en": "",
+    "summary_en": ""
+  },
+  {
     "title": "赔我裤子事变",
     "url": "lyrics/pay-back-my-pants-incident.html",
     "category": "lyrics",
     "tags": [
       "抽象",
-      "中文"
+      "中文",
+      "长篇"
     ],
     "lang": "zh",
     "date": "2026-11-25",
@@ -38,6 +53,17 @@
     "lang": "zh",
     "date": "2026-11-18",
     "summary": "我 要 起 飞 了！",
+    "title_en": "",
+    "summary_en": ""
+  },
+  {
+    "title": "关于",
+    "url": "pages/about.html",
+    "category": "pages",
+    "tags": [],
+    "lang": "zh",
+    "date": "2026-11-28",
+    "summary": "关于我和这个网站",
     "title_en": "",
     "summary_en": ""
   }
