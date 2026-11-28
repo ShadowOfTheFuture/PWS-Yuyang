@@ -1,5 +1,18 @@
 [
   {
+    "title": "日有所书 0001",
+    "url": "blog/a-page-a-day-0001.html",
+    "category": "blog",
+    "tags": [
+      "日有所书"
+    ],
+    "lang": "zh",
+    "date": "2026-10-28",
+    "summary": "🔒 加密文档",
+    "title_en": "",
+    "summary_en": "🔒 加密文档"
+  },
+  {
     "title": "伟·乌托邦",
     "url": "lyrics/great-utopia.html",
     "category": "lyrics",
