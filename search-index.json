@@ -42,6 +42,21 @@
     "summary_en": ""
   },
   {
+    "title": "科学课三结义",
+    "url": "lyrics/three-oaths-in-science-class.html",
+    "category": "lyrics",
+    "tags": [
+      "中文",
+      "抽象",
+      "原创"
+    ],
+    "lang": "zh",
+    "date": "2026-11-29",
+    "summary": "🔒 加密文档",
+    "title_en": "",
+    "summary_en": "🔒 加密文档"
+  },
+  {
     "title": "Йа Ба Йа Ба Сини Ни（原文，非投稿版）",
     "url": "lyrics/yabayabasinini-orig.html",
     "category": "lyrics",
@@ -79,6 +94,21 @@
     "lang": "zh",
     "date": "2026-11-28",
     "summary": "关于我和这个网站",
+    "title_en": "",
+    "summary_en": ""
+  },
+  {
+    "title": "一个用于Йибокь语的神奇转写器",
+    "url": "programs/zhuanxie-to-jibokx.html",
+    "category": "programs",
+    "tags": [
+      "HTML",
+      "DeepSeek生成",
+      "Йибокь"
+    ],
+    "lang": "zh",
+    "date": "2026-11-29",
+    "summary": "一个用于Йибокь语的神奇转写器",
     "title_en": "",
     "summary_en": ""
   }
