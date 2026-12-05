@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<title>西里尔转写</title>
+<style>
+:root {
+  --bg: #fbf8f3;
+  --surface: #ffffff;
+  --surface-2: #f3eee5;
+  --text: #1b1a18;
+  --muted: #6d675d;
+  --border: #e6dfd3;
+  --accent: #2f6b52;
+  --accent-soft: #e7f1ea;
+  --accent-2: #b4643c;
+  --code: #f2eee6;
+  --danger: #b42318;
+  --danger-bg: #fbe9e7;
+  --shadow: 0 14px 40px rgba(31, 28, 22, .10);
+  --serif: "Iowan Old Style", "Palatino Linotype", Georgia, "Songti SC", "Noto Serif CJK SC", serif;
+  --sans: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --bg: #0e1214;
+  --surface: #151a1d;
+  --surface-2: #1b2227;
+  --text: #e7e5de;
+  --muted: #96a0a4;
+  --border: #283135;
+  --accent: #7fd9ac;
+  --accent-soft: #16291f;
+  --accent-2: #e6a377;
+  --code: #11171a;
+  --danger: #ff8b8b;
+  --danger-bg: #2a1719;
+  --shadow: 0 18px 44px rgba(0, 0, 0, .45);
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  margin: 0; min-height: 100vh; padding: clamp(18px, 3vw, 44px);
+  background: var(--bg); color: var(--text);
+  font-family: var(--sans); font-size: 16px; line-height: 1.7;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .2s ease, color .2s ease;
+}
+.card {
+  width: 100%; max-width: 860px;
+  background: var(--surface); color: var(--text);
+  border: 1px solid var(--border); border-radius: 16px;
+  box-shadow: var(--shadow); padding: clamp(22px, 4vw, 40px);
+}
+h1 {
+  margin: 0 0 10px; font-family: var(--serif); font-weight: 600;
+  font-size: clamp(1.75rem, 3.4vw, 2.35rem); line-height: 1.2; letter-spacing: -.015em;
+  color: var(--text); display: flex; align-items: center; gap: .55rem;
+}
+.subhead {
+  margin: 0 0 26px; padding: 9px 14px; color: var(--muted);
+  background: var(--accent-soft); border-left: 3px solid var(--accent);
+  border-radius: 0 10px 10px 0; font-size: .93rem; line-height: 1.55;
+}
+.subhead code {
+  padding: 1px 6px; border-radius: 6px; background: var(--surface);
+  color: var(--text); font-family: var(--mono); font-size: .85em;
+}
+label, .output-header label {
+  display: block; margin-bottom: 6px; color: var(--text);
+  font-size: .9rem; font-weight: 600;
+}
+textarea {
+  width: 100%; min-height: 108px; padding: 13px 15px;
+  background: var(--bg); color: var(--text);
+  border: 1px solid var(--border); border-radius: 12px;
+  font-family: var(--mono); font-size: 1.05rem; line-height: 1.65;
+  resize: vertical; transition: border-color .15s, box-shadow .15s;
+}
+textarea::placeholder { color: var(--muted); opacity: .8; }
+textarea:focus {
+  outline: none; border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+button {
+  font-family: var(--sans); cursor: pointer;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+  border-radius: 999px; padding: 7px 15px; font-size: .88rem; font-weight: 500;
+  transition: border-color .15s, background .15s, transform .1s;
+}
+button:hover { border-color: var(--accent); background: var(--accent-soft); }
+button:active { transform: translateY(1px); }
+::selection { background: var(--accent-soft); color: var(--text); }
+
+.io-grid { display: flex; flex-direction: column; gap: 22px; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.field label .badge { margin: 0; text-transform: uppercase; letter-spacing: .06em; font-size: .68rem; }
+.field label .badge.warn { background: var(--danger-bg); border-color: transparent; color: var(--danger); }
+textarea, .output-wrapper {
+  width: 100%; padding: 13px 15px; min-height: 105px;
+  background: var(--bg); color: var(--text);
+  border: 1px solid var(--border); border-radius: 12px;
+  font-family: var(--mono); font-size: 1.2rem; line-height: 1.6;
+}
+.output-wrapper { background: var(--surface-2); display: flex; flex-direction: column; position: relative; }
+.output-content { flex: 1; min-height: 2.2rem; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text); font-size: 1.45rem; letter-spacing: .01em; }
+.output-content .placeholder { color: var(--muted); font-family: var(--sans); font-size: .95rem; font-style: italic; }
+.unknown-char {
+  color: var(--danger); background: var(--danger-bg); border-bottom: 2px solid var(--danger);
+  border-radius: 4px; padding: 0 2px; font-weight: 700;
+}
+.copy-row { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+.btn-copy { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.btn-copy:hover { background: var(--accent); color: var(--accent-fg, #fff); border-color: transparent; }
+.btn-copy.copied { background: var(--accent); color: var(--accent-fg, #fff); border-color: transparent; }
+.btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 18px; }
+.btn { background: var(--surface-2); }
+.btn:hover { background: var(--accent-soft); border-color: var(--accent); }
+.hint { margin-left: auto; color: var(--muted); font-size: .8rem; font-style: italic; }
+.syllable-badge {
+  display: inline-flex; align-items: center; gap: 4px; margin-right: auto;
+  padding: 5px 12px; border: 1px solid var(--border); border-radius: 999px;
+  background: var(--surface); color: var(--muted); font-size: .82rem; white-space: nowrap;
+}
+.syllable-badge .num { color: var(--accent); font-size: 1.05rem; font-weight: 700; }
+.note {
+  margin-top: 18px; padding: 10px 14px;
+  background: var(--surface-2); border-left: 3px solid var(--accent-2);
+  border-radius: 0 10px 10px 0; color: var(--muted); font-size: .82rem;
+}
+.note strong { color: var(--text); }
+.toast {
+  position: fixed; left: 50%; bottom: 24px; z-index: 1000;
+  padding: 9px 20px; border: 1px solid var(--border); border-radius: 999px;
+  background: var(--surface); color: var(--text); box-shadow: var(--shadow);
+  font-size: .9rem; opacity: 0; pointer-events: none;
+  transform: translateX(-50%) translateY(10px); transition: opacity .2s, transform .2s;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.unknown-legend {
+  display: inline-flex; align-items: center; gap: 5px; margin-left: 8px;
+  padding: 2px 9px; border-radius: 999px; background: var(--danger-bg);
+  color: var(--danger); font-size: .72rem; vertical-align: middle;
+}
+.unknown-legend .dot { width: 8px; height: 8px; border-radius: 2px; background: var(--danger); }
+.map-accordion { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); }
+.map-accordion summary { color: var(--muted); cursor: pointer; font-size: .9rem; list-style: none; }
+.map-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 5px 12px; margin-top: 10px; padding: 12px 14px; background: var(--surface-2); border-radius: 10px; font-size: .85rem; }
+.map-grid span { display: flex; gap: 7px; }
+.map-grid .lat { color: var(--muted); min-width: 28px; }
+.map-grid .cyr { color: var(--text); font-weight: 600; }
+@media (max-width: 640px) {
+  body { padding: 12px; align-items: flex-start; }
+  .card { padding: 20px 17px; border-radius: 14px; }
+  .hint { margin-left: 0; width: 100%; }
+  .output-content { font-size: 1.25rem; }
+}
+</style>
+</head>
+<body>
+<div class="card">
+    <h1>
+      <span>Ɐ</span> 西里尔转写
+    </h1>
+    <div class="subhead">
+      <code>拉丁转写</code> → <code>西里尔字母</code> · 支持大小写自动匹配
+      <span class="unknown-legend"><span class="dot"></span> 红色 = 不在词典中的字符</span>
+    </div>
+    <div class="io-grid">
+      <!-- 输入区域 -->
+      <div class="field">
+        <label>
+          ✏️ 输入拉丁转写
+          <span class="badge">区分大小写</span>
+        </label>
+        <textarea id="latinInput" placeholder="例如: Privet, Mir!  ili  Ya tebya lyublyu" spellcheck="false">Privet, Mir!</textarea>
+      </div>
+      <!-- 输出区域 + 复制按钮 -->
+      <div class="field">
+        <label>
+          🔤 转换后的西里尔字符串
+          <span class="badge">实时转换</span>
+          <span class="badge warn">⚠️ 红色 = 词典外字符</span>
+        </label>
+        <div class="output-wrapper">
+          <div id="cyrillicOutput" class="output-content">
+            <!-- 动态填充结果（带红色标注） -->
+          </div>
+          <div class="copy-row">
+            <span id="syllableCount" class="syllable-badge">音节数：<span class="num">0</span></span>
+            <button class="btn-copy" id="copyBtn" title="复制转换结果">
+              📋 复制结果
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- 只保留清空和示例按钮 -->
+    <div class="btn-row">
+      <button class="btn" id="clearBtn">✕ 清空</button>
+      <button class="btn" id="sampleBtn">📋 示例</button>
+      <span class="hint">输入时实时转换，词典外字符会标红</span>
+    </div>
+    <!-- 可折叠对照表 -->
+    <!-- <details class="map-accordion">
+      <summary>📖 查看转写对照表（完整）</summary>
+      <div class="map-grid">
+        <span><span class="lat">A a</span> → <span class="cyr">А а</span></span>
+        <span><span class="lat">B b</span> → <span class="cyr">Б б</span></span>
+        <span><span class="lat">V v</span> → <span class="cyr">В в</span></span>
+        <span><span class="lat">G g</span> → <span class="cyr">Г г</span></span>
+        <span><span class="lat">D d</span> → <span class="cyr">Д д</span></span>
+        <span><span class="lat">Ye ye</span> → <span class="cyr">Е е</span></span>
+        <span><span class="lat">Yo yo</span> → <span class="cyr">Ё ё</span></span>
+        <span><span class="lat">Zr zr</span> → <span class="cyr">Ж ж</span></span>
+        <span><span class="lat">Z z</span> → <span class="cyr">З з</span></span>
+        <span><span class="lat">I i</span> → <span class="cyr">И и</span></span>
+        <span><span class="lat">J j</span> → <span class="cyr">Й й</span></span>
+        <span><span class="lat">K k</span> → <span class="cyr">К к</span></span>
+        <span><span class="lat">L l</span> → <span class="cyr">Л л</span></span>
+        <span><span class="lat">M m</span> → <span class="cyr">М м</span></span>
+        <span><span class="lat">N n</span> → <span class="cyr">Н н</span></span>
+        <span><span class="lat">O o</span> → <span class="cyr">О о</span></span>
+        <span><span class="lat">P p</span> → <span class="cyr">П п</span></span>
+        <span><span class="lat">R r</span> → <span class="cyr">Р р</span></span>
+        <span><span class="lat">S s</span> → <span class="cyr">С с</span></span>
+        <span><span class="lat">T t</span> → <span class="cyr">Т т</span></span>
+        <span><span class="lat">U u</span> → <span class="cyr">У у</span></span>
+        <span><span class="lat">F f</span> → <span class="cyr">Ф ф</span></span>
+        <span><span class="lat">H h</span> → <span class="cyr">Х х</span></span>
+        <span><span class="lat">Ts ts</span> → <span class="cyr">Ц ц</span></span>
+        <span><span class="lat">Ch ch</span> → <span class="cyr">Ч ч</span></span>
+        <span><span class="lat">Sr sr</span> → <span class="cyr">Ш ш</span></span>
+        <span><span class="lat">Sh sh</span> → <span class="cyr">Щ щ</span></span>
+        <span><span class="lat">E e</span> → <span class="cyr">Э э</span></span>
+        <span><span class="lat">Yu yu</span> → <span class="cyr">Ю ю</span></span>
+        <span><span class="lat">Ya ya</span> → <span class="cyr">Я я</span></span>
+        <span><span class="lat">X x</span> → <span class="cyr">Ь ь</span></span>
+      </div>
+    </details> -->
+    <div class="note">
+      ⚡ 转换规则：最长匹配优先 · 保留空格/标点 · 支持大小写 · <strong style="color:#ff6b6b;">红色</strong> = 该字符未在词典中定义
+    </div>
+  </div>
+  <!-- 简易 Toast 提示 -->
+  <div id="toast" class="toast">已复制到剪贴板</div>
+  <script>
+    (function() {
+      // ---------- 转写对照表 ----------
+      const mapping = new Map([
+        // 大写字母 (西里尔大写)
+        ['A', 'А'], ['B', 'Б'], ['V', 'В'], ['G', 'Г'], ['D', 'Д'], 
+        ['Ye', 'Е'], ['Yo', 'Ё'], ['Zr', 'Ж'], ['Z', 'З'], ['I', 'И'], 
+        ['J', 'Й'], ['K', 'К'], ['L', 'Л'], ['M', 'М'], ['N', 'Н'], 
+        ['O', 'О'], ['P', 'П'], ['R', 'Р'], ['S', 'С'], ['T', 'Т'], 
+        ['U', 'У'], ['F', 'Ф'], ['H', 'Х'], ['Ts', 'Ц'], ['Ch', 'Ч'], 
+        ['Sr', 'Ш'], ['Sh', 'Щ'], ['E', 'Э'], ['Yu', 'Ю'], ['Ya', 'Я'],
+        ['X', 'Ь'], ['Xx', 'Ъ'], ['Th', 'Θ'], ['Dh', 'Ð'], ['Ng', 'Ŋ'],
+        ['Tsr', 'Ʈ'], ['Dsh', 'Ʒ'], ['Dzr', 'D'], ['Y', 'U'], 
+        // 小写字母 (西里尔小写)
+        ['a', 'а'], ['b', 'б'], ['v', 'в'], ['g', 'г'], ['d', 'д'], 
+        ['ye', 'е'], ['yo', 'ё'], ['zr', 'ж'], ['z', 'з'], ['i', 'и'], 
+        ['j', 'й'], ['k', 'к'], ['l', 'л'], ['m', 'м'], ['n', 'н'], 
+        ['o', 'о'], ['p', 'п'], ['r', 'р'], ['s', 'с'], ['t', 'т'], 
+        ['u', 'у'], ['f', 'ф'], ['h', 'х'], ['ts', 'ц'], ['ch', 'ч'], 
+        ['sr', 'ш'], ['sh', 'щ'], ['e', 'э'], ['yu', 'ю'], ['ya', 'я'],
+        ['x', 'ь'], ['xx', 'ъ'], ['th', 'θ'], ['dh', 'ð'], ['ng', 'ŋ'],
+        ['tsr', 'τ'], ['dsh', 'ʒ'], ['dzr', 'ᴅ'], ['y', 'u'], 
+      ]);
+      // 收集所有词典中的西里尔字符（含大写和小写），用于判断输出字符是否“在词典中”
+      const knownCyrillicChars = new Set();
+      for (let val of mapping.values()) {
+        for (let ch of val) {
+          knownCyrillicChars.add(ch);
+        }
+      }
+      function isLetterChar(ch) {
+        return /[A-Za-z\u00C0-\u024F\u0370-\u03FF\u0400-\u04FF\u0500-\u052F\u2DE0-\u2DFF\uA640-\uA69F]/.test(ch);
+      }
+      // 按长度降序排序的键（最长匹配优先）
+      const keys = Array.from(mapping.keys()).sort((a, b) => b.length - a.length);
+      // 转换函数：返回转换后的字符串（纯文本）
+      function convertLatinToCyrillic(input) {
+        if (!input) return '';
+        let result = '';
+        let i = 0;
+        const len = input.length;
+        while (i < len) {
+          let matched = false;
+          for (let key of keys) {
+            const keyLen = key.length;
+            if (i + keyLen > len) continue;
+            const sub = input.substring(i, i + keyLen);
+            if (sub === key) {
+              result += mapping.get(key);
+              i += keyLen;
+              matched = true;
+              break;
+            }
+          }
+          if (!matched) {
+            result += input[i];
+            i++;
+          }
+        }
+        return result;
+      }
+      // 将转换结果拆分为带标注的 HTML 片段（未知字母标红）
+      function renderHighlighted(converted) {
+        if (!converted) {
+          return '<span class="placeholder">转换结果将显示在这里…</span>';
+        }
+        let html = '';
+        for (let ch of converted) {
+          if (isLetterChar(ch) && !knownCyrillicChars.has(ch)) {
+            html += `<span class="unknown-char" title="词典中未定义该字符">${escapeHtml(ch)}</span>`;
+          } else {
+            html += escapeHtml(ch);
+          }
+        }
+        return html;
+      }
+      // 简单的 HTML 转义，防止 XSS
+      function escapeHtml(text) {
+        return text
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace( />/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+      // ---------- 音节统计 ----------
+      const CONSONANTS = new Set([
+        'б','в','г','д','ж','з','й','к','л','м','н','п','р','с','т','ф','х','ц','ч','ш','щ',
+        'ɛ','θ','ð', 'τ', 'ʒ', 'ᴅ'
+      ]);
+      const VOWELS = new Set([
+        'а','е','ё','и','о','ъ','ь','э','ю','я','ŋ','u'
+      ]);
+      function isWordChar(ch) {
+        const lower = ch.toLowerCase();
+        return lower === 'у' || VOWELS.has(lower) || CONSONANTS.has(lower);
+      }
+      function countWordSyllables(word) {
+        const types = [];
+        for (let i = 0; i < word.length; i++) {
+          const lower = word[i].toLowerCase();
+          let type;
+          if (lower === 'у') {
+            const prevType = i > 0 ? types[i - 1] : null;
+            type = (prevType === 'C') ? 'V' : 'C';
+          } else if (VOWELS.has(lower)) {
+            type = 'V';
+          } else {
+            type = 'C';
+          }
+          types.push(type);
+        }
+        let syllables = 0;
+        let inVowelGroup = false;
+        let groupHasSoft = false;
+        for (let i = 0; i < types.length; i++) {
+          if (types[i] === 'V') {
+            if (!inVowelGroup) {
+              inVowelGroup = true;
+              groupHasSoft = false;
+            }
+            if (word[i].toLowerCase() === 'ь') {
+              groupHasSoft = true;
+            }
+          } else {
+            if (inVowelGroup) {
+              if (!groupHasSoft) syllables++;
+              inVowelGroup = false;
+              groupHasSoft = false;
+            }
+          }
+        }
+        if (inVowelGroup && !groupHasSoft) syllables++;
+        return syllables;
+      }
+      function countSyllables(text) {
+        let total = 0;
+        let i = 0;
+        const len = text.length;
+        while (i < len) {
+          while (i < len && !isWordChar(text[i])) i++;
+          if (i >= len) break;
+          const start = i;
+          while (i < len && isWordChar(text[i])) i++;
+          const word = text.slice(start, i);
+          total += countWordSyllables(word);
+        }
+        return total;
+      }
+      // DOM 元素
+      const latinInput = document.getElementById('latinInput');
+      const cyrillicOutput = document.getElementById('cyrillicOutput');
+      const clearBtn = document.getElementById('clearBtn');
+      const sampleBtn = document.getElementById('sampleBtn');
+      const copyBtn = document.getElementById('copyBtn');
+      const toastEl = document.getElementById('toast');
+      const syllableCountEl = document.getElementById('syllableCount');
+      let toastTimeout = null;
+      // 显示提示
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add('show');
+        if (toastTimeout) clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toastEl.classList.remove('show');
+          toastTimeout = null;
+        }, 2000);
+      }
+      // 更新输出区域（带红色高亮）+ 音节统计
+      function updateOutput() {
+        const text = latinInput.value;
+        if (!text.trim()) {
+          cyrillicOutput.innerHTML = '<span class="placeholder">转换结果将显示在这里…</span>';
+          syllableCountEl.innerHTML = '音节数：<span class="num">0</span>';
+          return;
+        }
+        const converted = convertLatinToCyrillic(text);
+        cyrillicOutput.innerHTML = renderHighlighted(converted);
+        const syllables = countSyllables(converted);
+        syllableCountEl.innerHTML = `音节数：<span class="num">${syllables}</span>`;
+      }
+      // 实时转换（防抖）
+      let timeoutId = null;
+      function handleInput() {
+        if (timeoutId) clearTimeout(timeoutId);
+        timeoutId = setTimeout(() => {
+          updateOutput();
+          timeoutId = null;
+        }, 80);
+      }
+      // 清空
+      function clearInput() {
+        latinInput.value = '';
+        updateOutput();
+        latinInput.focus();
+      }
+      // 加载示例
+      function loadSample() {
+        latinInput.value = 'Privet, Mir! Ya lyublyu tebya. Vse horosho. Shchuka, Chay, Tsar. Xleb. Q W #';
+        updateOutput();
+      }
+      // 复制结果到剪贴板（纯文本，不复制高亮）
+      async function copyResult() {
+        const text = latinInput.value.trim();
+        if (!text) {
+          showToast('没有可复制的内容');
+          return;
+        }
+        const converted = convertLatinToCyrillic(text);
+        if (!converted) {
+          showToast('没有可复制的内容');
+          return;
+        }
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(converted);
+            showToast('✅ 已复制到剪贴板');
+            copyBtn.classList.add('copied');
+            copyBtn.textContent = '✅ 已复制';
+            setTimeout(() => {
+              copyBtn.classList.remove('copied');
+              copyBtn.textContent = '📋 复制结果';
+            }, 1500);
+          } else {
+            const textArea = document.createElement('textarea');
+            textArea.value = converted;
+            textArea.style.position = 'fixed';
+            textArea.style.opacity = '0';
+            textArea.style.left = '-9999px';
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+            showToast('✅ 已复制到剪贴板');
+            copyBtn.classList.add('copied');
+            copyBtn.textContent = '✅ 已复制';
+            setTimeout(() => {
+              copyBtn.classList.remove('copied');
+              copyBtn.textContent = '📋 复制结果';
+            }, 1500);
+          }
+        } catch (err) {
+          console.error('复制失败:', err);
+          showToast('❌ 复制失败，请手动选择复制');
+        }
+      }
+      // 事件绑定
+      latinInput.addEventListener('input', handleInput);
+      clearBtn.addEventListener('click', clearInput);
+      sampleBtn.addEventListener('click', loadSample);
+      copyBtn.addEventListener('click', copyResult);
+      // 初始化转换
+      updateOutput();
+    })();
+  </script>
+</body>
+</html>

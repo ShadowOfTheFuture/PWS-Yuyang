@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<title>音素 → IPA 转换器</title>
+<style>
+:root {
+  --bg: #fbf8f3;
+  --surface: #ffffff;
+  --surface-2: #f3eee5;
+  --text: #1b1a18;
+  --muted: #6d675d;
+  --border: #e6dfd3;
+  --accent: #2f6b52;
+  --accent-soft: #e7f1ea;
+  --accent-2: #b4643c;
+  --code: #f2eee6;
+  --danger: #b42318;
+  --danger-bg: #fbe9e7;
+  --shadow: 0 14px 40px rgba(31, 28, 22, .10);
+  --serif: "Iowan Old Style", "Palatino Linotype", Georgia, "Songti SC", "Noto Serif CJK SC", serif;
+  --sans: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --bg: #0e1214;
+  --surface: #151a1d;
+  --surface-2: #1b2227;
+  --text: #e7e5de;
+  --muted: #96a0a4;
+  --border: #283135;
+  --accent: #7fd9ac;
+  --accent-soft: #16291f;
+  --accent-2: #e6a377;
+  --code: #11171a;
+  --danger: #ff8b8b;
+  --danger-bg: #2a1719;
+  --shadow: 0 18px 44px rgba(0, 0, 0, .45);
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  margin: 0; min-height: 100vh; padding: clamp(18px, 3vw, 44px);
+  background: var(--bg); color: var(--text);
+  font-family: var(--sans); font-size: 16px; line-height: 1.7;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .2s ease, color .2s ease;
+}
+.card {
+  width: 100%; max-width: 860px;
+  background: var(--surface); color: var(--text);
+  border: 1px solid var(--border); border-radius: 16px;
+  box-shadow: var(--shadow); padding: clamp(22px, 4vw, 40px);
+}
+h1 {
+  margin: 0 0 10px; font-family: var(--serif); font-weight: 600;
+  font-size: clamp(1.75rem, 3.4vw, 2.35rem); line-height: 1.2; letter-spacing: -.015em;
+  color: var(--text); display: flex; align-items: center; gap: .55rem;
+}
+.subhead {
+  margin: 0 0 26px; padding: 9px 14px; color: var(--muted);
+  background: var(--accent-soft); border-left: 3px solid var(--accent);
+  border-radius: 0 10px 10px 0; font-size: .93rem; line-height: 1.55;
+}
+.subhead code {
+  padding: 1px 6px; border-radius: 6px; background: var(--surface);
+  color: var(--text); font-family: var(--mono); font-size: .85em;
+}
+label, .output-header label {
+  display: block; margin-bottom: 6px; color: var(--text);
+  font-size: .9rem; font-weight: 600;
+}
+textarea {
+  width: 100%; min-height: 108px; padding: 13px 15px;
+  background: var(--bg); color: var(--text);
+  border: 1px solid var(--border); border-radius: 12px;
+  font-family: var(--mono); font-size: 1.05rem; line-height: 1.65;
+  resize: vertical; transition: border-color .15s, box-shadow .15s;
+}
+textarea::placeholder { color: var(--muted); opacity: .8; }
+textarea:focus {
+  outline: none; border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+button {
+  font-family: var(--sans); cursor: pointer;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+  border-radius: 999px; padding: 7px 15px; font-size: .88rem; font-weight: 500;
+  transition: border-color .15s, background .15s, transform .1s;
+}
+button:hover { border-color: var(--accent); background: var(--accent-soft); }
+button:active { transform: translateY(1px); }
+::selection { background: var(--accent-soft); color: var(--text); }
+
+.input-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 22px; }
+.output-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 6px 0 7px; }
+.output-header label { margin: 0; }
+.copy-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--accent-soft); color: var(--accent); border-color: transparent;
+  padding: 5px 14px; font-size: .84rem;
+}
+.copy-btn:hover { background: var(--accent); color: var(--accent-fg, #fff); border-color: transparent; }
+.output-area {
+  min-height: 108px; padding: 16px 18px;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+  color: var(--text); font-family: var(--mono); font-size: 1.45rem; line-height: 1.6;
+  letter-spacing: .02em; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.placeholder { color: var(--muted); font-family: var(--sans); font-size: .95rem; font-style: italic; }
+.footer-note {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border);
+  color: var(--muted); font-size: .8rem;
+}
+.badge {
+  padding: 3px 9px; border: 1px solid var(--border); border-radius: 999px;
+  background: var(--surface-2); color: var(--muted); font-size: .72rem;
+}
+.error-message {
+  display: none; margin-bottom: 14px; padding: 10px 14px;
+  border-left: 3px solid var(--danger); border-radius: 0 8px 8px 0;
+  background: var(--danger-bg); color: var(--danger); font-size: .9rem;
+}
+.note {
+  margin-top: 18px; padding: 12px 15px;
+  background: var(--surface-2); border-left: 3px solid var(--accent-2);
+  border-radius: 0 10px 10px 0; color: var(--muted); font-size: .86rem;
+}
+.note strong { color: var(--text); }
+.note code { padding: 1px 5px; border-radius: 5px; background: var(--bg); color: var(--text); font-family: var(--mono); }
+@media (max-width: 640px) {
+  body { padding: 12px; align-items: flex-start; }
+  .card { padding: 20px 17px; border-radius: 14px; }
+  .footer-note { align-items: flex-start; flex-direction: column; }
+  .output-area { font-size: 1.25rem; }
+}
+</style>
+</head>
+<body>
+<div class="card">
+    <h1>🔤 音素 → IPA</h1>
+    <div class="subhead">
+        ⚡ 输入用空格分隔音素 · 输出自动拼接
+    </div>
+
+    <div class="input-group">
+        <label for="inputText">输入音素（用空格分隔）</label>
+        <textarea id="inputText" placeholder="例：n i=315 / sh a n g h ai">sh a n g h ai</textarea>
+    </div>
+
+    <div class="error-message" id="errorMsg"></div>
+
+    <div class="output-header">
+        <label>IPA 音标</label>
+        <button class="copy-btn" id="copyBtn">
+            <span>📋</span> 复制
+        </button>
+    </div>
+    <div class="output-area" id="outputArea">
+        <span class="placeholder">转换结果将显示在这里</span>
+    </div>
+
+    <div class="note">
+        <strong>📌 规则说明</strong><br>
+        • 所有映射区分大小写。<br>
+        • 输入按空格切分。<br>
+        • <strong>X+Y</strong> 表示 X 与 Y 的连接，输出 X͡Y（X、Y 为任意音素）。<br>
+        • <strong>X&gt;</strong> 表示 X 的不除阻，输出 X̚（X 为任意音素）。<br>
+        • <strong>X&lt;</strong> 表示 X 的短音，输出 X̆（X 为任意音素）。<br>
+        • <strong>声调</strong>：必须紧跟在元音后的 <code>=</code> 之后，如 <code>i=315</code> 输出 <code>i˧˩˥</code>。数字 <code>1-5</code> 在 <code>=</code> 后识别为声调，否则按普通音素处理。<br>
+        • <strong>3</strong> 在 <code>=</code> 后表示声调 <code>˧</code>，其他位置表示元音 <code>ɜ</code>。<br>
+        • 特殊符号 <code>*</code> <code>`</code> <code>,</code> 等独立处理，输出时自动合并。
+    </div>
+    <div class="footer-note">
+        <span class="badge">支持全部元音/辅音/特殊/仅元音后符号 + X+Y / X&gt; / X&lt; + 声调</span>
+        <span>IPA 2025</span>
+    </div>
+</div>
+
+<script>
+    // ========== 基础映射表 ==========
+    const consonant = {
+        "p": "p", "b": "b", "t": "t", "d": "d", "tr": "ʈ", "dr": "ɖ",
+        "c": "c", "gy": "ɟ", "k": "k", "g": "g", "q": "q", "G": "ɢ",
+        "?": "ʔ", "m": "m", "mf": "ɱ", "n": "n", "nr": "ɳ", "ny": "ɲ",
+        "ng": "ŋ", "N": "ɴ", "B": "ʙ", "r": "r", "R": "ʀ", "V": "ⱱ",
+        "Rl": "ɾ", ":r": "ɽ", "fp": "ɸ", "vb": "β", "f": "f", "v": "v",
+        "th": "θ", "dh": "ð", "s": "s", "z": "z", "sh": "ʃ", "zh": "ʒ",
+        "sr": "ʂ", "zr": "ʐ", "csh": "ç", "jzh": "ʝ", "x": "x", "x~": "ɣ",
+        "X": "χ", "X~": "ʁ", "hk": "ħ", "hg": "ʕ", "h": "h", "h~": "ɦ",
+        "shl": "ɬ", "zhl": "ɮ", "vw": "ʋ", "rzr": "ɹ", "rr": "ɻ", "j": "j",
+        "tml": "ɰ", "l": "l", "lr": "ɭ", "ly": "ʎ", "lg": "ʟ",
+        "pc": "ʘ", "tc": "ǀ", "lc": "ǃ", "dc": "ǂ", "shc": "ǁ",
+        "!b": "ɓ", "!d": "ɗ", "!j": "ʄ", "!g": "ɠ", "!G": "ʛ",
+        "M": "ʍ", "w": "w", "y-": "ɥ", "H": "ʜ", "H?": "ʢ", "?-": "ʡ",
+        "sch": "ɕ", "zch": "ʑ", "rrl": "ɺ", "shx": "ɧ"
+    };
+
+    const vowels = {
+        "i": "i", "y": "y", "ix": "ɨ", "yx": "ʉ", "ux": "ɯ", "u": "u",
+        "I": "ɪ", "Y": "ʏ", "U": "ʊ", "e": "e", "eu": "ø", "9": "ɘ",
+        "8": "ɵ", "ex": "ɵ", "o": "o", "@": "ə", "E": "ɛ", "oe": "œ",
+        "Eu": "œ", "3": "ɜ", "3u": "ɞ", "av": "ʌ", "avu": "ɔ",
+        "ae": "æ", "|e": "ɐ", "a": "a", "au": "ɶ", "OE": "ɶ",
+        "A": "ɑ", "Au": "ɒ"
+    };
+
+    const special = {
+        "*": "ˈ", "`": "ˌ", ",": "|", ",,": "‖", "/": ".",
+        "<>": "‿"
+    };
+
+    const onlyAfterVowels = {
+        "1": "˩", "2": "˨", "3": "˧", "4": "˦", "5": "˥",
+        ":": "ː", ".": "ˑ"
+    };
+
+    // 声调映射（仅 = 后使用）
+    const toneMap = {
+        "1": "˩", "2": "˨", "3": "˧", "4": "˦", "5": "˥"
+    };
+
+    // 合并基础映射（不含模式匹配的占位符条目）
+    const baseMap = Object.assign({}, consonant, vowels, special, onlyAfterVowels);
+
+    // ========== 核心：转换单个词元 ==========
+    function convertToken(token) {
+        // 0. 处理 = 声调（必须紧贴在元音后，如 i=315）
+        const eqIndex = token.indexOf('=');
+        if (eqIndex !== -1) {
+            if (token.indexOf('=', eqIndex + 1) === -1) {
+                const leftPart = token.slice(0, eqIndex);
+                const rightPart = token.slice(eqIndex + 1);
+                if (leftPart !== '' && rightPart !== '') {
+                    const leftIpa = convertToken(leftPart);
+                    let toneIpa = '';
+                    let valid = true;
+                    for (const ch of rightPart) {
+                        if (toneMap.hasOwnProperty(ch)) {
+                            toneIpa += toneMap[ch];
+                        } else {
+                            valid = false;
+                            break;
+                        }
+                    }
+                    if (valid) {
+                        return leftIpa + toneIpa;
+                    }
+                    return token;
+                }
+            }
+        }
+
+        // 1. 完整查表（优先命中特殊符号如 <>）
+        if (baseMap.hasOwnProperty(token)) {
+            return baseMap[token];
+        }
+
+        // 2. 处理 X+Y 连接符
+        if (token.includes('+')) {
+            const parts = token.split('+');
+            if (parts.length === 2 && parts[0] !== '' && parts[1] !== '') {
+                const leftIpa = convertToken(parts[0]);
+                const rightIpa = convertToken(parts[1]);
+                return leftIpa + '͡' + rightIpa;
+            }
+        }
+
+        // 3. 处理 X> 不除阻
+        if (token.endsWith('>') && token.length > 1) {
+            const inner = token.slice(0, -1);
+            if (inner !== '' && !inner.includes('>')) {
+                const innerIpa = convertToken(inner);
+                return innerIpa + '̚';
+            }
+        }
+
+        // 4. 处理 X< 短音
+        if (token.endsWith('<') && token.length > 1) {
+            const inner = token.slice(0, -1);
+            if (inner !== '' && !inner.includes('<')) {
+                const innerIpa = convertToken(inner);
+                return innerIpa + '̆';
+            }
+        }
+
+        // 5. 原样返回
+        return token;
+    }
+
+    // ========== 转换整个输入 ==========
+    function convertToIPA(input) {
+        if (!input.trim()) return '';
+
+        const tokens = input.trim().split(/\s+/);
+        return tokens.map(convertToken).join('');
+    }
+
+    // ========== DOM 元素 ==========
+    const inputText = document.getElementById('inputText');
+    const outputArea = document.getElementById('outputArea');
+    const copyBtn = document.getElementById('copyBtn');
+    const errorMsg = document.getElementById('errorMsg');
+
+    function showError(msg) {
+        errorMsg.textContent = msg;
+        errorMsg.style.display = 'block';
+        setTimeout(() => {
+            errorMsg.style.display = 'none';
+        }, 3000);
+    }
+
+    function updateOutput() {
+        const raw = inputText.value;
+        if (!raw.trim()) {
+            outputArea.innerHTML = '<span class="placeholder">转换结果将显示在这里</span>';
+            return;
+        }
+
+        try {
+            const ipaResult = convertToIPA(raw);
+            if (ipaResult.length === 0) {
+                outputArea.innerHTML = '<span class="placeholder">转换结果将显示在这里</span>';
+            } else {
+                outputArea.textContent = ipaResult;
+            }
+        } catch (e) {
+            outputArea.textContent = '转换出错，请检查输入';
+            console.error(e);
+        }
+    }
+
+    let debounceTimer;
+    inputText.addEventListener('input', () => {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(updateOutput, 120);
+    });
+
+    updateOutput();
+
+    copyBtn.addEventListener('click', () => {
+        const textToCopy = outputArea.textContent || '';
+        if (textToCopy.includes('转换结果将显示在这里')) {
+            showError('没有可复制的音标内容');
+            return;
+        }
+        navigator.clipboard.writeText(textToCopy).then(() => {
+            const originalText = copyBtn.innerHTML;
+            copyBtn.innerHTML = '<span>✅</span> 已复制';
+            setTimeout(() => {
+                copyBtn.innerHTML = originalText;
+            }, 1500);
+        }).catch(() => {
+            showError('复制失败，请手动选择复制');
+        });
+    });
+</script>
+</body>
+</html>
