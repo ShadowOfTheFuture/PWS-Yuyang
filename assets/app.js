@@ -40,6 +40,10 @@
       var k = el.getAttribute("data-i18n-html");
       if (ui[k]) el.innerHTML = pick(ui[k]);
     });
+    document.querySelectorAll("[data-i18n-placeholder]").forEach(function (el) {
+      var k = el.getAttribute("data-i18n-placeholder");
+      if (ui[k]) el.setAttribute("placeholder", pick(ui[k]));
+    });
     document.querySelectorAll("[data-langs]").forEach(function (el) {
       var codes = (el.getAttribute("data-langs") || "").split(",").filter(Boolean);
       el.hidden = codes.length > 0 && codes.indexOf(state.lang) < 0;
@@ -84,6 +88,19 @@
         if (S.active === c.id) a.className = "active";
         nav.appendChild(a);
       });
+      if (S.seriesHref) {
+        var s = document.createElement("a");
+        s.href = S.seriesHref;
+        s.textContent = pick(ui.series) || "Series";
+        if (S.active === "__series__") s.className = "active";
+        nav.appendChild(s);
+      }
+    }
+
+    var searchLink = document.getElementById("searchToggle");
+    if (searchLink) {
+      searchLink.title = pick(ui.search) || "Search";
+      searchLink.setAttribute("aria-label", searchLink.title);
     }
 
     var site = S.site || {};
@@ -103,6 +120,9 @@
     if (langTitle) {
       document.title = langTitle + (site.name ? " · " + pick(site.name) : "");
     }
+    try {
+      document.dispatchEvent(new CustomEvent("mdsite:lang", { detail: { lang: state.lang } }));
+    } catch (e) {}
   }
 
   function nextLanguage() {
