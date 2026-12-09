@@ -99,8 +99,7 @@
       if (item.tags && item.tags.length) {
         var tags = document.createElement("div");
         tags.className = "row-tags";
-        var names = (item.tags_lang && item.tags_lang[lang()]) || item.tags;
-        tags.innerHTML = names.slice(0, 6).map(function (t) {
+        tags.innerHTML = item.tags.slice(0, 6).map(function (t) {
           return '<span class="chip"># ' + esc(t) + "</span>";
         }).join("");
         main.appendChild(tags);
@@ -128,9 +127,8 @@
       var title = String(titleOf(item) || "").toLowerCase();
       var summary = String(summaryOf(item) || "").toLowerCase();
       var tags = (item.tags || []).join(" ").toLowerCase();
-      var tagNames = ((item.tags_lang && item.tags_lang[lang()]) || []).join(" ").toLowerCase();
       var text = String(item.text || "").toLowerCase();
-      var hay = title + " " + summary + " " + tags + " " + tagNames + " " + text;
+      var hay = title + " " + summary + " " + tags + " " + text;
       var score = 0;
       for (var i = 0; i < terms.length; i++) {
         if (hay.indexOf(terms[i]) < 0) return;
